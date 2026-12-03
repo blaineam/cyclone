@@ -1,0 +1,16 @@
+# Updates arrive as pull requests for a person to review. They are not merged automatically: the
+# build workflow logs in to Docker Hub and pushes an image, so a bot should not trigger it unattended.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 14
