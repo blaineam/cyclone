@@ -1,6 +1,7 @@
 #!/bin/sh
 
-env >> /etc/environment
+# The environment can hold rclone credentials: keep the file root-only.
+(umask 077; env >> /etc/environment)
 
 echo -e "- @eaDir/**\n- *@Syno*\n- #recycle/**" > /filters.txt
 

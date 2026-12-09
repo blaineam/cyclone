@@ -21,12 +21,16 @@ RUN apk update \
         ca-certificates \
         fuse \
     && cd /tmp \
-    && wget -q http://downloads.rclone.org/rclone-current-linux-${ARCH}.zip \
-    && unzip /tmp/rclone-current-linux-${ARCH}.zip \
-    && mv /tmp/rclone-*-linux-${ARCH}/rclone /usr/bin \
-    && rm -r /tmp/rclone*
+    && RCLONE_VERSION="$(wget -qO- https://downloads.rclone.org/version.txt | sed 's/^rclone //')" \
+    && case "${RCLONE_VERSION}" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "unexpected rclone version: ${RCLONE_VERSION}" >&2; exit 1 ;; esac \
+    && wget -q "https://downloads.rclone.org/${RCLONE_VERSION}/rclone-${RCLONE_VERSION}-linux-${ARCH}.zip" \
+    && wget -q "https://downloads.rclone.org/${RCLONE_VERSION}/SHA256SUMS" \
+    && grep " rclone-${RCLONE_VERSION}-linux-${ARCH}.zip\$" SHA256SUMS | sha256sum -c - \
+    && unzip -q "rclone-${RCLONE_VERSION}-linux-${ARCH}.zip" \
+    && mv "rclone-${RCLONE_VERSION}-linux-${ARCH}/rclone" /usr/bin/rclone \
+    && rm -rf /tmp/rclone* /tmp/SHA256SUMS
 
-COPY  --chmod=777 entrypoint.sh /entrypoint.sh
+COPY  --chmod=755 entrypoint.sh /entrypoint.sh
 
 ENTRYPOINT ["/entrypoint.sh"]
 
